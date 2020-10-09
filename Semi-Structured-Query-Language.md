@@ -4,10 +4,18 @@ SSQL is a declarative query language for [semi structured data](https://en.wikip
 
 Why not SQL? SQL users have the data model and breadth of knowledge from RDMBS background. Querying semi structured data requires only a subset of SQL, it would be lack of *clarity* to user which features are supported, which are not. The underlying data model, semi structured vs structured (tabular format), also makes SQL hard to express predicates on filtering nested fields in semi structured data.
 
-SSQL is inspired by [Datalog](https://en.wikipedia.org/wiki/Datalog), [Datomic](http://www.learndatalogtoday.org/) and [Rego](https://www.openpolicyagent.org/docs/latest/policy-language/). Please refer to railroad diagram at the bottom of this page for syntax grammar.
+SSQL is inspired by [Datalog](https://en.wikipedia.org/wiki/Datalog), [Datomic](http://www.learndatalogtoday.org/) and [Rego](https://www.openpolicyagent.org/docs/latest/policy-language/). The railroad diagram of syntax grammar is at the bottom of this page.
+## Quick Start
+SSQL format: `find` ... `where` .... `order-by` ... `limit`. Here is a list of sample queries.
+| SSQL | description |
+| ---- | ----------- |
+|`find $id where [$id /id][/statusCode gt(200)]`<img width=400/> | get `id` of document where the value of `/statsCode` is greater than 200 |
+|`find group-by($type, part($ts, 3600)), pctl($d, 0.9)`<br>`where [$d /duration][$type /type]`<br>`[$ts /timestamp timeframe(1602258364, 1602215160)]` | find `hourly` 90th percentile of `duration`, group by `type`. note: assuming timestamp is in seconds |
+|`find $id where [$id /id]`<br>`[/attributes [/key contain('url')][/value contain('customer')]]`| find `id` of documents with nested fields `{"attributes": [{"key" : "http.url", "value" : "/customers", ...}...]`  |
+|`find $id where [$id /id][$p /priority]`<br>`[/timestamp timeframe(1602258364, 1602215160)]`<br>`order-by $p asc`<br>`limit 2`| find `id` of  top 2 lowest `/priority` documents within the time range |
 
 ## Data model
-*Document* is the basic entity in semi structure data. Use `/` as path selector to traverse document hierarchy structure. In SSQL, all predicates will match on the root of *document*. Path `/geolocation/type` of the sample JSON doc will have value `Point`, with `[/geolocation/type contain('Point')]` would find this document.
+*Document* is the basic entity in semi structure data. Using `/` as path selector to traverse document hierarchy structure. In SSQL, all predicates will match on *document*. For instance, path `/geolocation/type` of the sample JSON doc has value `Point`, with predicate `[/geolocation/type contain('Point')]`, it would find this document.
 ```json
 {
    "date" : 20110101,
@@ -23,6 +31,7 @@ SSQL is inspired by [Datalog](https://en.wikipedia.org/wiki/Datalog), [Datomic](
    }
 }
 ```
+   * Note: Chronowave doesn't transform any data types. Query predicate needs to match the measure or unit in data set. For instance, if a time field in data set is millisecond, query needs to provide value with the same unit for correct match.
 ## Basic syntax
 ```
 find $id where [/date timeframe(20110101, 20111231)][$pt /geolocation/type contain('Point')][$id /id]
@@ -43,9 +52,9 @@ This is a SSQL statement to retrieve `id` of documents that `/geolocation/type` 
 There are three forms `tuple`, 
 | form | example | description |
 | ---- | ------- | ----------- |
-| `alias` `path` `predicate` | `[$pt /geolocation/type contain('Point')]` | find documents where `/geolocation/type`'s value contains `Point`, `$pt` can be referred in `find` or `order-by` |
-| `alias`, `path` | `[$id /id]` | `$id` can be referred in `find` or `order-by` |
-| `path`, `predicate` | `[/date timeframe(20110101, 20111231)]` | only filtering document on the predicate, the field value will not be used in `find` or `order-by` |
+| `alias` `path` `predicate`<img width=180/> | `[$pt /geolocation/type contain('Point')]`<img width=300/> | find documents where `/geolocation/type`'s value contains `Point`, `$pt` can be used in `find` `group-by` `order-by` and aggregate functions |
+| `alias`, `path` | `[$id /id]` | `$id` of matched documents is used in `find` `group-by` `order-by` and aggregate functions |
+| `path`, `predicate` | `[/date timeframe(20110101, 20111231)]` | only filtering document on the predicate |
 ## `OR`
 To express `OR` logic, surround `tuple` with `{}`. By default, every `tuple` is `AND`. 
 ```
