@@ -91,12 +91,13 @@ SSQL statement would find document where it contains `{ "type" : "Point", "value
 find $doc where [$a /][/geo [/type contain('Point')][/value contain('reclat')]]
 ```
 ## special operators `timeframe` `key`
+special operators instruct query executor to use secondary index.
 | operator| example | operand type | description |
 | ------- | ------- | ------------ | ----------- |
-| timeframe | `[$ts /startTime timeframe(1838383, 1838384)]` | integer | `timeframe` instructs query executor to find all qualified index files within the provided range |
-| key | `[$tid /tid key('value')]` | string | `key` instructs query executor   |
+| timeframe | `[$ts /startTime timeframe(1838383, 1838384)]`<img width=100/> | integer | `timeframe` instructs query executor to find all qualified index files within the provided range using secondary index `/startTime` |
+| key | `[$tid /tid key('value')]` | string | `key` instructs query executor use secondary index `/tid` to find all qualified index files |
 
-## operators
+## supported operators
 | operator| example | operand type | description |
 | ------- | ------- | ------------ | ----------- |
 | eq | `[$num /ti/price eq(1.5)]`| integer, float | | 
@@ -107,14 +108,14 @@ find $doc where [$a /][/geo [/type contain('Point')][/value contain('reclat')]]
 | ge | `[$num /ti/price ge(1.5)]`| integer, float | | 
 | between | `[$num /ti/price between(1, 2)]`| integer, float | | 
 | contain | `[$tid /tid contain('value')]` | string | full text search operator  |
-| exist | `[$tid /tid exist]` | n/a | find documents has `path` |
+| exist | `[$t /docType exist]` | n/a | find documents has `/docType` |
 
 ## `contain`: case sensitive full text search operator 
 | operator| example | description |
 | ------- | ------- | ----------- |
 | pattern search | `[/ti/type contain('route')]` | match `router`, `routeways`, but not `Router` |
 | exact match | `[/ti/type contain('^route$')]` | match `route` only |
-| wild card search | `[ti/type contain('rou*e')` | match `route`, `troublesome` | 
+| wild card search | `[/ti/type contain('rou*e')` | match `route`, `troublesome` | 
  
 ## Syntax Railroad diagram
 
