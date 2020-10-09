@@ -101,7 +101,7 @@ special operators instruct query executor to use secondary index.
 | operator| example | operand type | description |
 | ------- | ------- | ------------ | ----------- |
 | eq | `[$num /ti/price eq(1.5)]`| integer, float | | 
-| in | `[ ]` | integer, float, string | |
+| in | `[$num /ti/price in(1,2,3)]` | integer, float, string | |
 | lt | `[$num /ti/price lt(1.5)]`| integer, float | | 
 | le | `[$num /ti/price le(1.5)]`| integer, float | | 
 | gt | `[$num /ti/price gt(1.5)]`| integer, float | | 
