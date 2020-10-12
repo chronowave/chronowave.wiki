@@ -91,7 +91,7 @@ SSQL statement would find document where it contains `{ "type" : "Point", "value
 find $doc where [$a /][/geo [/type contain('Point')][/value contain('reclat')]]
 ```
 ## special operators `timeframe` `key`
-special operators instruct query executor to use secondary index.
+Special operators instruct query executor to use secondary index for faster index files lookup. There are two types secondary index: timeframe and key. `timeframe` is the primary partition key, it is used if query is time range bound. `key` index is used if query is retrieving data with an id. Secondary index should be created at self-compressed index building time.
 | operator| example | operand type | description |
 | ------- | ------- | ------------ | ----------- |
 | timeframe | `[$ts /startTime timeframe(1838383, 1838384)]`<img width=100/> | integer | `timeframe` instructs query executor to find all qualified index files within the provided range using secondary index `/startTime` |
